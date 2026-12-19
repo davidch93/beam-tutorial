@@ -39,8 +39,6 @@ public class TombStoneRecordFilter implements SerializableFunction<String, Boole
             return false;
 
         JsonNode value = JsonUtil.toJsonNode(input);
-        JsonNode schema = value.get("schema");
-        JsonNode payload = value.get("payload");
-        return schema != null && !schema.isNull() && payload != null && !payload.isNull();
+        return !value.get("schema").isNull() && !value.get("payload").isNull();
     }
 }

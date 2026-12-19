@@ -39,7 +39,14 @@ public class EventTimePolicy extends TimestampPolicy<String, String> {
 
     @Override
     public Instant getTimestampForRecord(PartitionContext ctx, KafkaRecord<String, String> record) {
-        JsonNode payload = JsonUtil.toJsonNode(record.getKV().getValue()).get("payload");
+        String value = record.getKV().getValue();
+        if (value == null || value.isEmpty())
+            return currentWatermark; // tombstone without a value, dropped later by TombStoneRecordFilter
+
+        JsonNode payload = JsonUtil.toJsonNode(value).get("payload");
+        if (payload.isNull())
+            return currentWatermark; // tombstone with null payload, dropped later by TombStoneRecordFilter
+
         JsonNode body = !payload.get("op").asText().equalsIgnoreCase("d") ? payload.get("after") :
                 payload.get("before");
         long eventTime = body.has("updated_at") ? body.get("updated_at").asLong() : payload.get("ts_ms").asLong();
