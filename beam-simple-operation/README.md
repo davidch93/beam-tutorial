@@ -10,7 +10,7 @@ Apache Beam simple operation on Pipeline tutorial.
 
 ## Running `WriteTextToGcsApplication`
 The output path is required and passed with `--output`. It is used as the prefix of the written file(s), so use a
-bucket and path you can write to:
+bucket and path you can write to. Run it from the repository root:
 
 ```sh
 mvn -pl beam-simple-operation compile exec:java \
