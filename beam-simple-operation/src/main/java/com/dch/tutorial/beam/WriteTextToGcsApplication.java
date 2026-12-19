@@ -16,7 +16,7 @@ import java.util.Arrays;
 public class WriteTextToGcsApplication {
 
     public static void main(String... args) {
-        WriteTextToGcsOptions options = PipelineOptionsFactory.fromArgs(args).as(WriteTextToGcsOptions.class);
+        WriteTextToGcsOptions options = PipelineOptionsFactory.fromArgs(args).withValidation().as(WriteTextToGcsOptions.class);
         options.setJobName("write-text-to-gcs-job");
 
         // If you are using DataflowRunner, you can set credential with Google Service Accounts.
