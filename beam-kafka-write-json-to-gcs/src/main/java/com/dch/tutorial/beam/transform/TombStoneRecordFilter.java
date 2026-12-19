@@ -6,6 +6,7 @@ import org.apache.beam.sdk.transforms.SerializableFunction;
 
 /**
  * Filters the raw data which is tombstone flag or not. The record used format from Debezium.
+ * A message without a value is a tombstone too.
  * Example of tombstone data:
  * <pre>
  *     {
@@ -33,7 +34,13 @@ public class TombStoneRecordFilter implements SerializableFunction<String, Boole
 
     @Override
     public Boolean apply(String input) {
+        // A Kafka tombstone has no value at all, so there is nothing to parse.
+        if (input == null || input.isEmpty())
+            return false;
+
         JsonNode value = JsonUtil.toJsonNode(input);
-        return !value.get("schema").isNull() && !value.get("payload").isNull();
+        JsonNode schema = value.get("schema");
+        JsonNode payload = value.get("payload");
+        return schema != null && !schema.isNull() && payload != null && !payload.isNull();
     }
 }
