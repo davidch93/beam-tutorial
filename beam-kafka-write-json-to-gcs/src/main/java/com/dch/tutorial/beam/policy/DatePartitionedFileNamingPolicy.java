@@ -22,6 +22,8 @@ public class DatePartitionedFileNamingPolicy extends FileBasedSink.FilenamePolic
 
     private static final DateTimeFormatter DATE_PARTITIONED_FORMATTER = DateTimeFormat.forPattern("yyyy-MM-dd");
     private static final DateTimeFormatter HOUR_PARTITIONED_FORMATTER = DateTimeFormat.forPattern("HH");
+    private static final DateTimeFormatter WINDOW_BOUND_FORMATTER =
+            DateTimeFormat.forPattern("yyyyMMdd'T'HHmmss'Z'").withZoneUTC();
 
     private final ResourceId outputDirectory;
 
@@ -42,8 +44,11 @@ public class DatePartitionedFileNamingPolicy extends FileBasedSink.FilenamePolic
     @Override
     public ResourceId windowedFilename(int shardNumber, int numShards, BoundedWindow window, PaneInfo paneInfo,
                                        FileBasedSink.OutputFileHints outputFileHints) {
-        String filename = String.format("%s/part-%s-of-%s-pane-%s%s", filenamePrefixForWindow((IntervalWindow) window),
-                shardNumber, numShards, paneInfo.getIndex(), ".json");
+        IntervalWindow intervalWindow = (IntervalWindow) window;
+        String filename = String.format("%s/window-%s-%s-part-%s-of-%s-pane-%s%s",
+                filenamePrefixForWindow(intervalWindow), WINDOW_BOUND_FORMATTER.print(intervalWindow.start()),
+                WINDOW_BOUND_FORMATTER.print(intervalWindow.end()), shardNumber, numShards, paneInfo.getIndex(),
+                ".json");
         return outputDirectory.getCurrentDirectory()
                 .resolve(filename, ResolveOptions.StandardResolveOptions.RESOLVE_FILE);
     }
@@ -62,8 +67,8 @@ public class DatePartitionedFileNamingPolicy extends FileBasedSink.FilenamePolic
      * @return Filename prefix.
      */
     private String filenamePrefixForWindow(IntervalWindow window) {
-        String directory = outputDirectory.isDirectory() ? "" : outputDirectory.getFilename();
-        return String.format("%s/date_partition=%s/hour_partition=%s", directory,
+        String directory = outputDirectory.isDirectory() ? "" : outputDirectory.getFilename() + "/";
+        return String.format("%sdate_partition=%s/hour_partition=%s", directory,
                 DATE_PARTITIONED_FORMATTER.print(window.start()),
                 HOUR_PARTITIONED_FORMATTER.print(window.start()));
     }
