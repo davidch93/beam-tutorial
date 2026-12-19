@@ -19,6 +19,8 @@ public class DatePartitionedFileNaming implements FileIO.Write.FileNaming {
 
     private static final DateTimeFormatter DATE_PARTITIONED_FORMATTER = DateTimeFormat.forPattern("yyyy-MM-dd");
     private static final DateTimeFormatter HOUR_PARTITIONED_FORMATTER = DateTimeFormat.forPattern("HH");
+    private static final DateTimeFormatter WINDOW_BOUND_FORMATTER =
+            DateTimeFormat.forPattern("yyyyMMdd'T'HHmmss'Z'").withZoneUTC();
 
     /**
      * A convenience way to construct {@link DatePartitionedFileNaming}.
@@ -32,8 +34,9 @@ public class DatePartitionedFileNaming implements FileIO.Write.FileNaming {
     @Override
     public String getFilename(BoundedWindow window, PaneInfo paneInfo, int numShards, int shardIndex,
                               Compression compression) {
-        return String.format("%s/part-%s-of-%s-pane-%s%s", filenamePrefixForWindow((IntervalWindow) window), shardIndex,
-                numShards, paneInfo.getIndex(), ".parquet");
+        return String.format("%s/window-%s-%s-part-%s-of-%s-pane-%s%s",
+                filenamePrefixForWindow((IntervalWindow) window), WINDOW_BOUND_FORMATTER.print(((IntervalWindow) window).start()),
+                WINDOW_BOUND_FORMATTER.print(((IntervalWindow) window).end()), shardIndex, numShards, paneInfo.getIndex(), ".parquet");
     }
 
     /**
